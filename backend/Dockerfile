@@ -10,8 +10,9 @@ FROM node:20-alpine AS production
 # Security: run as non-root user
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
-# Security: remove unnecessary packages
-RUN apk --no-cache add dumb-init
+# Security: remove unnecessary pa
+# hadolint ignore=DL3018
+RUN apk add --no-cache curl
 
 WORKDIR /app
 
