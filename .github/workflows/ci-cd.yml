@@ -19,8 +19,8 @@ permissions:
 
 env:
   DOCKER_REGISTRY: ghcr.io
-  BACKEND_IMAGE: ghcr.io/${{ github.repository }}/jerney-backend
-  FRONTEND_IMAGE: ghcr.io/${{ github.repository }}/jerney-frontend
+  BACKEND_IMAGE: ghcr.io/saimeghana08/jerney-backend
+  FRONTEND_IMAGE: ghcr.io/saimeghana08/jerney-web
 
 jobs:
   # ==============================================================
@@ -114,9 +114,9 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository }}/jerney-${{ matrix.component }}
+          images: ${{ matrix.component == 'backend' && env.BACKEND_IMAGE || env.FRONTEND_IMAGE }}
           tags: |
-            type=sha,prefix=
+            type=sha,prefix=,format=long
             type=ref,event=branch
             type=raw,value=latest,enable={{is_default_branch}}
 
@@ -220,7 +220,8 @@ jobs:
   update-manifest:
     name: "🚀 Update K8s Manifest"
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' 
+    needs: [build, image-scan, iac-scan, dockerfile-lint]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' 
     permissions:
       contents: write # Needed to push manifest changes
     steps:
@@ -231,7 +232,7 @@ jobs:
 
       - name: Get short SHA
         id: sha
-        run: echo "short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+        run: echo "short=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
 
       - name: Update K8s manifest with new image tags
         run: |
