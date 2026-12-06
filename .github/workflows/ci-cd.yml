@@ -167,7 +167,7 @@ jobs:
   # ==============================================================
   # STAGE 5: IaC Security Scan (Checkov) — Terraform + K8s
   # ==============================================================
-  iac-scan:
+    iac-scan:
     name: "IaC Security Scan"
     runs-on: ubuntu-latest
     continue-on-error: true
@@ -189,6 +189,7 @@ jobs:
         run: |
           checkov -d terraform/ \
             --framework terraform \
+            --download-external-modules true \
             --skip-check CKV_AWS_39,CKV_AWS_58 \
             --compact \
             --output cli

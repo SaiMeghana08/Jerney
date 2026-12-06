@@ -2,21 +2,15 @@
 # Jerney EKS Cluster - Auto Mode
 # ==============================================================
 
-data "aws_availability_zones" "available" {
-  filter {
-    name   = "opt-in-status"
-    values = ["opt-in-not-required"]
-  }
-}
+
 
 locals {
-  azs = slice(data.aws_availability_zones.available.names, 0, 3)
+  azs = ["us-east-1a", "us-east-1b", "us-east-1c"]
 }
 
 # ---- VPC ----
 module "vpc" {
-  source  = "terraform-aws-modules/vpc/aws"
-  version = "~> 5.0"
+  source = "git::https://github.com/terraform-aws-modules/terraform-aws-vpc.git?ref=7c1f791efd61f326ed6102d564d1a65d1eceedf0"
 
   name = "${var.cluster_name}-vpc"
   cidr = var.vpc_cidr
@@ -40,8 +34,7 @@ module "vpc" {
 
 # ---- EKS Cluster (Auto Mode) ----
 module "eks" {
-  source  = "terraform-aws-modules/eks/aws"
-  version = "~> 20.31"
+  source = "git::https://github.com/terraform-aws-modules/terraform-aws-eks.git?ref=8a0efdbbc84180a26e0bacfd2b6fcfceac53b3b6"
 
   cluster_name    = var.cluster_name
   cluster_version = var.cluster_version
